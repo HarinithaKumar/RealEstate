@@ -1,0 +1,693 @@
+package miniProject; 
+
+import java.util.*; 
+
+ 
+
+class Property { 
+
+private String name; 
+
+private List<Unit> units = new ArrayList<>(); 
+
+ 
+
+public Property(String name) { 
+
+this.name = name; 
+
+} 
+
+ 
+
+public void addUnit(Unit unit) { 
+
+units.add(unit); 
+
+} 
+
+ 
+
+public String getName() { 
+
+return name; 
+
+} 
+
+ 
+
+public List<Unit> getUnits() { 
+
+return units; 
+
+} 
+
+ 
+
+public void displayUnits() { 
+
+System.out.println("\nUnits in Property: " + name); 
+
+for (int i = 0; i < units.size(); i++) { 
+
+Unit u = units.get(i); 
+
+System.out.println((i + 1) + ". Unit " + u.getUnitNumber() + 
+
+" | Rent: " + u.getRentAmount() + 
+
+" | Status: " + (u.isAvailable() ? "Vacant" : "Occupied")); 
+
+} 
+
+} 
+
+} 
+
+ 
+
+class Unit { 
+
+private String unitNumber; 
+
+private double rentAmount; 
+
+private boolean available = true; 
+
+private Tenant tenant; 
+
+ 
+
+public Unit(String unitNumber, double rentAmount) { 
+
+this.unitNumber = unitNumber; 
+
+this.rentAmount = rentAmount; 
+
+} 
+
+ 
+
+public String getUnitNumber() { 
+
+return unitNumber; 
+
+} 
+
+ 
+
+public double getRentAmount() { 
+
+return rentAmount; 
+
+} 
+
+ 
+
+public boolean isAvailable() { 
+
+return available; 
+
+} 
+
+ 
+
+public void leaseToTenant(Tenant tenant) { 
+
+this.tenant = tenant; 
+
+this.available = false; 
+
+} 
+
+ 
+
+public Tenant getTenant() { 
+
+return tenant; 
+
+} 
+
+} 
+
+ 
+
+class Tenant { 
+
+private String name; 
+
+ 
+
+public Tenant(String name) { 
+
+this.name = name; 
+
+} 
+
+ 
+
+public String getName() { 
+
+return name; 
+
+} 
+
+} 
+
+ 
+
+class Lease { 
+
+private Unit unit; 
+
+private Tenant tenant; 
+
+private Date startDate; 
+
+ 
+
+public Lease(Unit unit, Tenant tenant) { 
+
+this.unit = unit; 
+
+this.tenant = tenant; 
+
+this.startDate = new Date(); 
+
+} 
+
+ 
+
+public Unit getUnit() { 
+
+return unit; 
+
+} 
+
+ 
+
+public Tenant getTenant() { 
+
+return tenant; 
+
+} 
+
+ 
+
+public Date getStartDate() { 
+
+return startDate; 
+
+} 
+
+} 
+
+ 
+
+class Invoice { 
+
+private Lease lease; 
+
+private double amount; 
+
+private boolean paid; 
+
+private Date dueDate; 
+
+private double penalty; 
+
+ 
+
+public Invoice(Lease lease) { 
+
+this.lease = lease; 
+
+this.amount = lease.getUnit().getRentAmount(); 
+
+Calendar cal = Calendar.getInstance(); 
+
+cal.add(Calendar.DATE, 7);  
+
+this.dueDate = cal.getTime(); 
+
+} 
+
+ 
+
+public Lease getLease() { 
+
+return lease; 
+
+} 
+
+ 
+
+public void recordPayment() { 
+
+Date today = new Date(); 
+
+if (today.after(dueDate)) { 
+
+long diff = (today.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24); 
+
+penalty = diff * 50; 
+
+} 
+
+paid = true; 
+
+} 
+
+ 
+
+public void displayInvoice() { 
+
+System.out.println("\n--- Rent Invoice ---"); 
+
+System.out.println("Tenant: " + lease.getTenant().getName()); 
+
+System.out.println("Unit: " + lease.getUnit().getUnitNumber()); 
+
+System.out.println("Base Rent: " + amount); 
+
+System.out.println("Penalty: " + penalty); 
+
+System.out.println("Total: " + (amount + penalty)); 
+
+System.out.println("Status: " + (paid ? "Paid" : "Unpaid")); 
+
+} 
+
+} 
+
+ 
+
+class MaintenanceRequest { 
+
+private static int counter = 1; 
+
+private int id; 
+
+private Unit unit; 
+
+private Tenant tenant; 
+
+private String issue; 
+
+private String status = "Pending"; 
+
+ 
+
+public MaintenanceRequest(Unit unit, Tenant tenant, String issue) { 
+
+this.id = counter++; 
+
+this.unit = unit; 
+
+this.tenant = tenant; 
+
+this.issue = issue; 
+
+} 
+
+ 
+
+public void displayRequest() { 
+
+System.out.println("Request ID: " + id +  
+
+" | Unit: " + unit.getUnitNumber() +  
+
+" | Tenant: " + tenant.getName() + 
+
+" | Issue: " + issue + 
+
+" | Status: " + status); 
+
+} 
+
+} 
+
+ 
+
+public class RealEstateSystem { 
+
+private static Scanner sc = new Scanner(System.in); 
+
+private static List<Property> properties = new ArrayList<>(); 
+
+private static List<Tenant> tenants = new ArrayList<>(); 
+
+private static List<Lease> leases = new ArrayList<>(); 
+
+private static List<Invoice> invoices = new ArrayList<>(); 
+
+private static List<MaintenanceRequest> requests = new ArrayList<>(); 
+
+ 
+
+public static void main(String[] args) { 
+
+while (true) { 
+
+System.out.println("\n--- Real Estate Leasing & Rent Collection ---"); 
+
+System.out.println("1. Add Property"); 
+
+System.out.println("2. Add Unit"); 
+
+System.out.println("3. Add Tenant"); 
+
+System.out.println("4. Create Lease"); 
+
+System.out.println("5. Generate Invoice"); 
+
+System.out.println("6. Record Payment"); 
+
+System.out.println("7. Log Maintenance"); 
+
+System.out.println("8. Display Units"); 
+
+System.out.println("9. Exit"); 
+
+System.out.print("Enter choice: "); 
+
+int choice = safeIntInput(); 
+
+switch (choice) { 
+
+case 1: addProperty(); break; 
+
+case 2: addUnit(); break; 
+
+case 3: addTenant(); break; 
+
+case 4: createLease(); break; 
+
+case 5: generateInvoice(); break; 
+
+case 6: recordPayment(); break; 
+
+case 7: logMaintenance(); break; 
+
+case 8: displayUnits(); break; 
+
+case 9: System.out.println("Exiting..."); return; 
+
+default: System.out.println("Invalid choice. Try again."); 
+
+} 
+
+} 
+
+} 
+
+ 
+
+private static int safeIntInput() { 
+
+try { 
+
+return Integer.parseInt(sc.nextLine()); 
+
+} catch (Exception e) { 
+
+return -1; 
+
+} 
+
+} 
+
+ 
+
+private static void addProperty() { 
+
+System.out.print("Enter property name: "); 
+
+String name = sc.nextLine(); 
+
+properties.add(new Property(name)); 
+
+System.out.println("Property added."); 
+
+} 
+
+ 
+
+private static void addUnit() { 
+
+if (properties.isEmpty()) { 
+
+System.out.println("No properties available. Add a property first."); 
+
+return; 
+
+} 
+
+for (int i = 0; i < properties.size(); i++) { 
+
+System.out.println((i + 1) + ". " + properties.get(i).getName()); 
+
+} 
+
+System.out.print("Select property index: "); 
+
+int idx = safeIntInput() - 1; 
+
+if (idx < 0 || idx >= properties.size()) { 
+
+System.out.println("Invalid index."); 
+
+return; 
+
+} 
+
+System.out.print("Enter unit number: "); 
+
+String num = sc.nextLine(); 
+
+System.out.print("Enter rent amount: "); 
+
+double rent = Double.parseDouble(sc.nextLine()); 
+
+properties.get(idx).addUnit(new Unit(num, rent)); 
+
+System.out.println("Unit added."); 
+
+} 
+
+ 
+
+private static void addTenant() { 
+
+System.out.print("Enter tenant name: "); 
+
+tenants.add(new Tenant(sc.nextLine())); 
+
+System.out.println("Tenant added."); 
+
+} 
+
+ 
+
+private static void createLease() { 
+
+if (properties.isEmpty() || tenants.isEmpty()) { 
+
+System.out.println("Properties or tenants not available."); 
+
+return; 
+
+} 
+
+for (int i = 0; i < properties.size(); i++) { 
+
+System.out.println((i + 1) + ". " + properties.get(i).getName()); 
+
+} 
+
+System.out.print("Select property index: "); 
+
+int pidx = safeIntInput() - 1; 
+
+if (pidx < 0 || pidx >= properties.size()) return; 
+
+ 
+
+properties.get(pidx).displayUnits(); 
+
+System.out.print("Select unit index: "); 
+
+int uidx = safeIntInput() - 1; 
+
+if (uidx < 0 || uidx >= properties.get(pidx).getUnits().size()) return; 
+
+ 
+
+Unit unit = properties.get(pidx).getUnits().get(uidx); 
+
+if (!unit.isAvailable()) { 
+
+System.out.println("Unit already leased."); 
+
+return; 
+
+} 
+
+ 
+
+for (int i = 0; i < tenants.size(); i++) { 
+
+System.out.println((i + 1) + ". " + tenants.get(i).getName()); 
+
+} 
+
+System.out.print("Select tenant index: "); 
+
+int tidx = safeIntInput() - 1; 
+
+if (tidx < 0 || tidx >= tenants.size()) return; 
+
+ 
+
+Tenant tenant = tenants.get(tidx); 
+
+Lease lease = new Lease(unit, tenant); 
+
+leases.add(lease); 
+
+unit.leaseToTenant(tenant); 
+
+System.out.println("Lease created for " + tenant.getName() + " on unit " + unit.getUnitNumber()); 
+
+} 
+
+ 
+
+private static void generateInvoice() { 
+
+if (leases.isEmpty()) { 
+
+System.out.println("No leases available."); 
+
+return; 
+
+} 
+
+for (int i = 0; i < leases.size(); i++) { 
+
+Lease l = leases.get(i); 
+
+System.out.println((i + 1) + ". Tenant: " + l.getTenant().getName() + 
+
+" | Unit: " + l.getUnit().getUnitNumber()); 
+
+} 
+
+System.out.print("Select lease index: "); 
+
+int lidx = safeIntInput() - 1; 
+
+if (lidx < 0 || lidx >= leases.size()) return; 
+
+ 
+
+Invoice inv = new Invoice(leases.get(lidx)); 
+
+invoices.add(inv); 
+
+inv.displayInvoice(); 
+
+} 
+
+ 
+
+private static void recordPayment() { 
+
+if (invoices.isEmpty()) { 
+
+System.out.println("No invoices available."); 
+
+return; 
+
+} 
+
+for (int i = 0; i < invoices.size(); i++) { 
+
+System.out.println((i + 1) + ". Invoice for Tenant: " +  
+
+invoices.get(i).getLease().getTenant().getName()); 
+
+} 
+
+System.out.print("Select invoice index: "); 
+
+int idx = safeIntInput() - 1; 
+
+if (idx < 0 || idx >= invoices.size()) return; 
+
+ 
+
+invoices.get(idx).recordPayment(); 
+
+invoices.get(idx).displayInvoice(); 
+
+} 
+
+ 
+
+private static void logMaintenance() { 
+
+if (leases.isEmpty()) { 
+
+System.out.println("No active leases available."); 
+
+return; 
+
+} 
+
+for (int i = 0; i < leases.size(); i++) { 
+
+Lease l = leases.get(i); 
+
+System.out.println((i + 1) + ". Tenant: " + l.getTenant().getName() + 
+
+" | Unit: " + l.getUnit().getUnitNumber()); 
+
+} 
+
+System.out.print("Select lease index: "); 
+
+int idx = safeIntInput() - 1; 
+
+if (idx < 0 || idx >= leases.size()) return; 
+
+ 
+
+Lease lease = leases.get(idx); 
+
+System.out.print("Enter maintenance issue: "); 
+
+String issue = sc.nextLine(); 
+
+MaintenanceRequest req = new MaintenanceRequest(lease.getUnit(), lease.getTenant(), issue); 
+
+requests.add(req); 
+
+req.displayRequest(); 
+
+} 
+
+ 
+
+private static void displayUnits() { 
+
+for (Property p : properties) { 
+
+p.displayUnits(); 
+
+} 
+
+} 
+
+} 
